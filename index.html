@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F9F2E2">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="บัญชีของฉัน">
+<title>บัญชีของฉัน</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  html, body { height: 100%; margin: 0; background: #F9F2E2; }
+  body { display: grid; place-content: center; justify-items: center; gap: 20px; text-align: center;
+    color: #6B4E16; font: 16px/1.6 system-ui, sans-serif; }
+  img { width: 144px; height: 144px; }
+  #browser { display: grid; gap: 12px; justify-items: center; padding: 0 24px; }
+  #browser[hidden], #install[hidden] { display: none; }
+  p { margin: 0; }
+  button, a { font: inherit; color: inherit; }
+  button { min-height: 48px; padding: 0 28px; border: 0; border-radius: 24px; background: #8A6212; color: #fff; cursor: pointer; }
+  a { padding: 10px; }
+</style>
+</head>
+<body>
+<img src="icon-192.png" alt="บัญชีของฉัน">
+<div id="browser" hidden>
+  <button id="install" hidden>ติดตั้งแอป</button>
+  <p id="hint">ติดตั้งจากเมนู ⋮ ของ Chrome → เพิ่มลงในหน้าจอหลัก</p>
+  <a id="open">เปิดแอปเลย</a>
+</div>
+<script>
+  const APP = 'https://script.google.com/macros/s/AKfycbw6stku10UFf988vUZepXjqiPIWJZd-s_mmfdNl3AfLnO5JdzlqGRwJNSlB02VWXmuIyA/exec';
+  const $ = id => document.getElementById(id);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // เปิดจากไอคอนที่ติดตั้งแล้ว → เข้าแอปทันที · เปิดในเบราว์เซอร์ → ค้างหน้านี้ไว้ให้ติดตั้งได้
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+    location.replace(APP);
+  } else {
+    $('open').href = APP;
+    $('browser').hidden = false;
+    let ask = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; $('install').hidden = false; $('hint').hidden = true; });
+    $('install').onclick = () => { if (ask) { ask.prompt(); ask = null; $('install').hidden = true; } };
+    addEventListener('appinstalled', () => { $('hint').hidden = false; $('hint').textContent = 'ติดตั้งแล้ว เปิดจากไอคอนบนหน้าจอหลักได้เลย'; });
+  }
+</script>
+</body>
+</html>
